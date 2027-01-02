@@ -1,40 +1,48 @@
-
 package com.example.bookwishlist.controller;
 
+import com.example.bookwishlist.dto.BookRequest;
 import com.example.bookwishlist.model.WishlistBook;
-import com.example.bookwishlist.repository.WishlistBookRepository;
-import org.springframework.web.bind.annotation.*;
+import com.example.bookwishlist.service.BookService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @CrossOrigin
 @RestController
+@RequestMapping("/books")
 public class BookController {
+    private final BookService service;
 
-    private final WishlistBookRepository repository;
-
-    public BookController(WishlistBookRepository repository) {
-        this.repository = repository;
+    public BookController(BookService service) {
+        this.service = service;
     }
 
-    @GetMapping("/books")
+    @GetMapping
     public List<WishlistBook> getBooks() {
-        return repository.findAll();
+        return service.getBooks();
     }
 
-    @PostMapping("/books")
-    public WishlistBook addBook(@RequestBody WishlistBook book) {
-        return repository.save(book);
+    @PostMapping
+    public WishlistBook addBook(@RequestBody BookRequest request) {
+        return service.addBook(request);
     }
 
-    @DeleteMapping("/books/{id}")
+    @PutMapping("/{id}")
+    public WishlistBook updateBook(@PathVariable Long id, @RequestBody BookRequest request) {
+        return service.updateBook(id, request);
+    }
+
+    @PatchMapping("/{id}/purchased")
+    public WishlistBook updatePurchaseStatus(@PathVariable Long id, @RequestBody PurchaseRequest request) {
+        return service.updatePurchaseStatus(id, request.purchased());
+    }
+
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteBook(@PathVariable Long id) {
-        if (!repository.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-
-        repository.deleteById(id);
+        service.deleteBook(id);
         return ResponseEntity.noContent().build();
     }
+
+    public record PurchaseRequest(Boolean purchased) {}
 }
